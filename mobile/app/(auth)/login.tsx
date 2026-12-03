@@ -4,6 +4,7 @@ import { Text, View } from "react-native";
 import { api } from "../../src/api/client";
 import { useAuth } from "../../src/auth/AuthContext";
 import { signInWithGoogle } from "../../src/auth/google";
+import { GoogleIcon } from "../../src/components/GoogleIcon";
 import { Body, Button, Field, Link, Notice, Screen, Title, type TextInputRef } from "../../src/components/ui";
 import { colors, fonts, space } from "../../src/theme";
 
@@ -85,7 +86,14 @@ export default function Login() {
         <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
       </View>
 
-      <Button label="Entrar com Google" variant="secondary" onPress={google} loading={loading === "google"} disabled={loading !== null} />
+      <Button
+        label="Entrar com Google"
+        variant="secondary"
+        icon={<GoogleIcon />}
+        onPress={google}
+        loading={loading === "google"}
+        disabled={loading !== null}
+      />
 
       <View style={{ flexDirection: "row", justifyContent: "center", gap: space(2), marginTop: space(2) }}>
         <Body muted>Ainda não tem conta?</Body>
