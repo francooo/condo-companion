@@ -43,6 +43,17 @@
           "color": "#FFC928"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "76b7c9a1-5fe4-4dbe-a44c-557fe4902211"
+      }
+    },
+    "owner": "francooo"
   }
 }
