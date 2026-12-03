@@ -193,19 +193,38 @@ router.post("/reset-password", async (req, res) => {
   }
 });
 
-router.get("/google", (_req, res) => {
-  res.redirect(buildGoogleAuthUrl(signState({})));
+/**
+ * Destinos aceitos para devolver o token ao app mobile (deep link). Lista separada por vírgula;
+ * em desenvolvimento inclua também "exp://" (Expo Go).
+ */
+function allowedAppRedirect(value: unknown): string | null {
+  if (typeof value !== "string" || !value) return null;
+  const prefixes = (process.env.MOBILE_REDIRECT_PREFIXES ?? "condoapp://")
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  return prefixes.some((p) => value.startsWith(p)) ? value : null;
+}
+
+router.get("/google", (req, res) => {
+  const appRedirect = allowedAppRedirect(req.query.redirect);
+  if (req.query.redirect !== undefined && !appRedirect) {
+    return res.status(400).json({ error: "Destino de retorno não permitido." });
+  }
+  res.redirect(buildGoogleAuthUrl(signState(appRedirect ? { app: appRedirect } : {})));
 });
 
 router.get("/google/callback", async (req, res) => {
   const front = frontendUrl();
+  let appRedirect: string | null = null;
   try {
     const { code, state } = req.query;
     if (typeof code !== "string" || typeof state !== "string") {
       throw new Error("Parâmetros inválidos");
     }
 
-    verifyState(state);
+    const statePayload = verifyState<{ app?: string }>(state);
+    appRedirect = allowedAppRedirect(statePayload.app);
     const profile = await exchangeCodeForProfile(code);
     if (!profile.emailVerified) throw new Error("E-mail do Google não verificado");
 
@@ -234,10 +253,11 @@ router.get("/google/callback", async (req, res) => {
     if (!user.active) throw new Error("Sua conta está desativada. Contate a administração do condomínio.");
 
     const token = signToken({ sub: user.id, role: user.role, condo_id: user.condo_id });
-    res.redirect(`${front}/auth/callback#token=${token}`);
+    res.redirect(appRedirect ? `${appRedirect}#token=${token}` : `${front}/auth/callback#token=${token}`);
   } catch (e) {
     console.error("google callback error:", e);
-    res.redirect(`${front}/login?error=${encodeURIComponent("Erro ao entrar com Google")}`);
+    const message = encodeURIComponent("Erro ao entrar com Google");
+    res.redirect(appRedirect ? `${appRedirect}#error=${message}` : `${front}/login?error=${message}`);
   }
 });
 

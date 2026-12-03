@@ -3,6 +3,7 @@ import { pgCode } from "../lib/errors.js";
 import { query } from "../db.js";
 import { requireAccount, requireAuth, requireRole } from "../middleware/auth.js";
 import { logActivity } from "../lib/activity.js";
+import { sendPushToUser } from "../lib/push.js";
 
 const router = Router();
 
@@ -173,6 +174,20 @@ async function applyDecision(req: Request, res: Response, status: "approved" | "
     subjectUserId: req.params.id,
     type: status === "approved" ? "membership.approved" : "membership.rejected",
     payload: reason ? { reason } : {},
+  });
+
+  const { rows: condoRows } = await query<{ name: string }>(
+    "SELECT COALESCE(display_name, name) AS name FROM condos WHERE id = $1",
+    [rows[0].condo_id]
+  );
+  const condoName = condoRows[0]?.name ?? "condomínio";
+  await sendPushToUser(String(req.params.id), {
+    title: status === "approved" ? "Acesso aprovado" : "Solicitação recusada",
+    body:
+      status === "approved"
+        ? `Seu acesso ao ${condoName} foi aprovado. Já pode conversar com o assistente.`
+        : `Sua solicitação de acesso ao ${condoName} foi recusada. Abra o app para ver o motivo.`,
+    data: { type: "membership", status },
   });
   res.json({ success: true });
 }

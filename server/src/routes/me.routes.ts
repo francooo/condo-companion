@@ -4,6 +4,7 @@ import { requireAccount } from "../middleware/auth.js";
 import { hashPassword, verifyPassword } from "../lib/auth.js";
 import { loadPublicUser } from "./auth.routes.js";
 import { sanitizePreferences } from "../lib/chat-utils.js";
+import { isExpoPushToken } from "../lib/push.js";
 
 /** Dados da própria conta: perfil, senha e preferências da experiência. Vale mesmo sem vínculo aprovado. */
 const router = Router();
@@ -62,6 +63,38 @@ router.patch("/me/preferences", requireAccount, async (req, res) => {
   } catch (e) {
     console.error("update preferences error:", e);
     res.status(500).json({ error: "Não foi possível salvar as preferências." });
+  }
+});
+
+/** Registra o aparelho do app mobile para receber avisos (aprovação/recusa do vínculo). */
+router.post("/me/push-token", requireAccount, async (req, res) => {
+  try {
+    const token = req.body.token;
+    if (!isExpoPushToken(token)) return res.status(400).json({ error: "Token de notificação inválido." });
+    const platform = ["android", "ios"].includes(req.body.platform) ? req.body.platform : null;
+    // Um aparelho pertence à última conta que entrou nele.
+    await query(
+      `INSERT INTO push_tokens (user_id, token, platform) VALUES ($1, $2, $3)
+       ON CONFLICT (token) DO UPDATE SET user_id = EXCLUDED.user_id, platform = EXCLUDED.platform, last_seen_at = now()`,
+      [req.user!.id, token, platform]
+    );
+    res.json({ success: true });
+  } catch (e) {
+    console.error("push token error:", e);
+    res.status(500).json({ error: "Não foi possível ativar as notificações." });
+  }
+});
+
+/** Remove o aparelho ao sair da conta. */
+router.delete("/me/push-token", requireAccount, async (req, res) => {
+  try {
+    const token = req.body?.token;
+    if (!isExpoPushToken(token)) return res.status(400).json({ error: "Token de notificação inválido." });
+    await query("DELETE FROM push_tokens WHERE user_id = $1 AND token = $2", [req.user!.id, token]);
+    res.json({ success: true });
+  } catch (e) {
+    console.error("push token delete error:", e);
+    res.status(500).json({ error: "Não foi possível desativar as notificações." });
   }
 });
 

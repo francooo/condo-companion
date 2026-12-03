@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "Condo App",
+    "slug": "condo-app-morador",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "condoapp",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "br.com.condoapp.morador"
+    },
+    "android": {
+      "package": "br.com.condoapp.morador",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFC928",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#FAF8F3"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#FFC928"
+        }
+      ]
+    ]
+  }
+}
