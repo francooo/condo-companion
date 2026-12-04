@@ -1,15 +1,16 @@
 import { router } from "expo-router";
 import { View } from "react-native";
 import { BrandHero } from "../../src/components/BrandHero";
-import { Body, Button, Eyebrow, Screen, Title } from "../../src/components/ui";
+import { BrandLogo } from "../../src/components/BrandLogo";
+import { Body, Button, Screen, Title } from "../../src/components/ui";
 import { space } from "../../src/theme";
 
 export default function Welcome() {
   return (
     <Screen contentStyle={{ justifyContent: "space-between" }}>
       <View style={{ gap: space(5) }}>
-        <BrandHero height={260} />
-        <Eyebrow>Condo App</Eyebrow>
+        <BrandLogo tagline="Morador" />
+        <BrandHero height={240} />
         <Title>As regras do seu condomínio, respondidas na hora</Title>
         <Body muted>
           Pergunte ao assistente sobre o regimento, a convenção e os comunicados. Cada resposta mostra o documento e a página de onde

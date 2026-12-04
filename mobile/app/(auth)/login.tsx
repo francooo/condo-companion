@@ -4,6 +4,7 @@ import { Text, View } from "react-native";
 import { api } from "../../src/api/client";
 import { useAuth } from "../../src/auth/AuthContext";
 import { signInWithGoogle } from "../../src/auth/google";
+import { BrandLogo } from "../../src/components/BrandLogo";
 import { GoogleIcon } from "../../src/components/GoogleIcon";
 import { Body, Button, Field, Link, Notice, Screen, Title, type TextInputRef } from "../../src/components/ui";
 import { colors, fonts, space } from "../../src/theme";
@@ -46,6 +47,9 @@ export default function Login() {
   return (
     <Screen>
       <View style={{ gap: space(2), marginTop: space(4) }}>
+        <View style={{ marginBottom: space(4) }}>
+          <BrandLogo compact />
+        </View>
         <Title>Entrar</Title>
         <Body muted>Use a mesma conta da versão web do Condo App.</Body>
       </View>
