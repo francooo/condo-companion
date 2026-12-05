@@ -35,6 +35,13 @@ npx eas-cli@latest build -p android --profile preview
 
 Ao terminar, o EAS mostra a URL do build. Quem abrir a URL no Android baixa e instala o APK. É preciso permitir a instalação de apps de fora da Play Store.
 
+### Pelo GitHub Actions (sem usar a cota da Expo)
+
+O workflow `.github/workflows/mobile-apk.yml` gera o APK no próprio GitHub com `eas build --local`. Ele usa a mesma chave de assinatura da conta Expo, então o APK novo instala por cima do anterior. O resultado sai como uma Release `APK do morador #N` com o arquivo `.apk`.
+
+- **Quando roda:** manualmente, pela aba Actions, em "APK do app mobile" → "Run workflow"; ou a cada push na `main` que mude `mobile/`.
+- **Pré-requisito:** o secret `EXPO_TOKEN` no repositório. Crie o token em expo.dev → Account settings → Access tokens e grave com `gh secret set EXPO_TOKEN`.
+
 ## Notificações push (Android)
 
 O push de "acesso aprovado" ou "recusado" exige:
