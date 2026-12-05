@@ -1,0 +1,76 @@
+# Gera o APK do app do morador (mobile/) no próprio GitHub Actions, com `eas build --local`.
+# O build roda na máquina do GitHub, fora da fila e da cota de builds da Expo, mas usa a mesma
+# chave de assinatura guardada na conta Expo; por isso o APK novo instala por cima do anterior.
+#
+# Pré-requisito: secret EXPO_TOKEN no repositório (token de acesso criado em expo.dev).
+# Resultado: uma Release "APK do morador #N" com o arquivo .apk para baixar no celular.
+name: APK do app mobile
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - "!mobile/README.md"
+      - ".github/workflows/mobile-apk.yml"
+
+concurrency:
+  group: mobile-apk
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar APK (perfil preview)
+        run: eas build --local --platform android --profile preview --non-interactive --output "$GITHUB_WORKSPACE/condo-app-morador.apk"
+
+      - name: Guardar o APK como artefato do run
+        uses: actions/upload-artifact@v4
+        with:
+          name: condo-app-morador-apk
+          path: condo-app-morador.apk
+          retention-days: 30
+
+      - name: Publicar Release com o APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: "APK do morador #${{ github.run_number }}"
+          target_commitish: ${{ github.sha }}
+          body: |
+            APK do app do morador gerado a partir do commit ${{ github.sha }}.
+            Abra o link do arquivo .apk no celular Android e permita a instalação de apps de fora da Play Store.
+          files: condo-app-morador.apk
+          make_latest: true
